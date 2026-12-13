@@ -17,8 +17,8 @@ export function JoinCallout({ className }: { className?: string }) {
       </svg>
       <div className="relative">
         <p className="font-mono text-[11px] tracking-[0.2em] text-sun uppercase">Join the network</p>
-        <p className="mt-3 text-3xl font-bold tracking-[-0.03em] sm:text-4xl">Ready to start building?</p>
-        <p className="mt-2 max-w-lg text-white/70">Apply in about four minutes. You won&apos;t pay anything until your eligibility is verified.</p>
+        <p className="mt-3 text-3xl font-bold tracking-[-0.03em] sm:text-4xl">Ready to start?</p>
+        <p className="mt-2 max-w-lg text-white/70">Apply in about a minute. You won&apos;t pay anything until your eligibility is verified.</p>
       </div>
       <span className="relative inline-flex h-13 shrink-0 items-center gap-2 self-start rounded-full bg-sun px-7 font-semibold text-ink transition group-hover:gap-3 sm:self-auto">
         Apply for membership <ArrowRight className="h-4 w-4" />

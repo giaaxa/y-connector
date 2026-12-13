@@ -20,7 +20,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   return (
     <AuthShell
       title={viewer?.application ? "Update your application" : "Apply to join."}
-      intro="Takes about four minutes. We'll verify your eligibility, then invite you to activate an annual or lifetime membership."
+      intro="Takes about a minute. We'll verify your eligibility, then invite you to activate an annual or lifetime membership."
       side={
         <>
           <p className="text-3xl leading-tight font-bold tracking-tight">Don&apos;t just prepare for the future. <span className="text-sun">Participate in building it.</span></p>
