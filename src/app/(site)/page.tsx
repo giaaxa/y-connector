@@ -13,6 +13,7 @@ import { EventCard } from "@/components/events/event-card";
 import { PostPreview } from "@/components/forum/post-preview";
 import { Constellation } from "@/components/home/constellation";
 import { PricingCards } from "@/components/membership/pricing";
+import { JoinCallout } from "@/components/membership/join-callout";
 import { ButtonLink } from "@/components/ui/button";
 import { Container, Eyebrow, SampleTag, SectionHeading } from "@/components/ui/primitives";
 import { repo } from "@/lib/data";
@@ -346,6 +347,7 @@ function HowItWorks() {
             </li>
           ))}
         </ol>
+        <JoinCallout className="mt-16" />
       </Container>
     </section>
   );

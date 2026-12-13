@@ -49,6 +49,8 @@ export async function createApplicationAsService(app: Application) {
       university: app.university, student_status: app.studentStatus, graduation_year: app.graduationYear,
       university_email: app.universityEmail, proof_path: app.proofPath, location: app.location,
       interests: app.interests, professional_interests: app.professionalInterests, tier: app.tier,
+      prototype_teams: app.prototypeTeams, prototype_teams_other: app.prototypeTeamsOther,
+      background: app.background, existing_skills: app.existingSkills, tech_ambassador: app.techAmbassador, team_emails: app.teamEmails,
       status: "pending",
     },
     { onConflict: "user_id" },

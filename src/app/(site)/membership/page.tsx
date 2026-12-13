@@ -1,6 +1,7 @@
 import { BadgeCheck, FileCheck2, GraduationCap, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { FocusAreas, OfferingsGrid, PrototypeSchedule } from "@/components/membership/offerings";
+import { JoinCallout } from "@/components/membership/join-callout";
 import { PricingCards } from "@/components/membership/pricing";
 import { Container, SectionHeading } from "@/components/ui/primitives";
 import { repo } from "@/lib/data";
@@ -114,6 +115,12 @@ export default async function MembershipPage() {
               ))}
             </ol>
           </div>
+        </Container>
+      </section>
+
+      <section className="pt-4 pb-4 sm:pt-8">
+        <Container>
+          <JoinCallout />
         </Container>
       </section>
 

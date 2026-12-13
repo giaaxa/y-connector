@@ -65,6 +65,9 @@ const toApp = (r: Row): Application => ({
   universityEmail: r.university_email, universityEmailVerified: r.university_email_verified,
   proofPath: r.proof_path, location: r.location, interests: r.interests ?? [],
   professionalInterests: r.professional_interests, status: r.status, tier: r.tier,
+  prototypeTeams: r.prototype_teams ?? [], prototypeTeamsOther: r.prototype_teams_other ?? "",
+  background: r.background ?? "", existingSkills: r.existing_skills ?? "", techAmbassador: r.tech_ambassador ?? false,
+  teamEmails: r.team_emails ?? [],
   reviewerNote: r.reviewer_note, submittedAt: r.submitted_at, reviewedAt: r.reviewed_at,
 });
 const toMembership = (r: Row): Membership => ({
@@ -199,6 +202,8 @@ export const supabaseRepo: Repo = {
           university: a.university, student_status: a.studentStatus, graduation_year: a.graduationYear,
           university_email: a.universityEmail, proof_path: a.proofPath, location: a.location,
           interests: a.interests, professional_interests: a.professionalInterests, tier: a.tier,
+          prototype_teams: a.prototypeTeams, prototype_teams_other: a.prototypeTeamsOther,
+          background: a.background, existing_skills: a.existingSkills, tech_ambassador: a.techAmbassador, team_emails: a.teamEmails,
         },
         { onConflict: "user_id" },
       ),

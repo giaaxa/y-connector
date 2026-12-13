@@ -9,7 +9,7 @@ import { repo } from "../data";
 import { sendEmail, templates } from "../email";
 import type { Profile, StartupStage, Startup } from "../types";
 import { formatEventDate, formatTime, isEmail, slugify, str } from "../utils";
-import { SPONSOR_MIN_POUNDS } from "../constants";
+import { PARTNER_LEVELS, PROTOTYPE_TEAM_OPTIONS, SHORT_ANSWER_MAX, SPONSOR_MIN_POUNDS } from "../constants";
 import type { ActionState } from "./types";
 
 const fail = (message: string): ActionState => ({ ok: false, message });
@@ -256,8 +256,12 @@ export async function applyAmbassador(_: ActionState, fd: FormData): Promise<Act
     name,
     email,
     location: str(fd, "location", 120),
-    focus: fd.getAll("focus").map(String).join(", "),
-    message: str(fd, "message", 2000),
+    focus: fd.getAll("teams").map(String).filter((t) => (PROTOTYPE_TEAM_OPTIONS as readonly string[]).includes(t)).join(", "),
+    message: [
+      str(fd, "background", SHORT_ANSWER_MAX) && `Background: ${str(fd, "background", SHORT_ANSWER_MAX)}`,
+      str(fd, "skills", SHORT_ANSWER_MAX) && `Skills: ${str(fd, "skills", SHORT_ANSWER_MAX)}`,
+      str(fd, "message", 2000),
+    ].filter(Boolean).join("\n\n"),
   });
   return { ok: true, message: "Thank you! We'll be in touch about getting involved." };
 }
@@ -315,6 +319,31 @@ export async function sponsorEnquiry(_: ActionState, fd: FormData): Promise<Acti
     ].filter(Boolean).join("\n"),
   });
   return { ok: true, message: "Thank you! Our partnerships team will be in touch within a few working days to shape a package with you." };
+}
+
+export async function partnerEnquiry(_: ActionState, fd: FormData): Promise<ActionState> {
+  const name = str(fd, "name", 120);
+  const email = str(fd, "email", 200).toLowerCase();
+  if (!name || !isEmail(email)) return fail("Please add your name and a valid email.");
+  const level = PARTNER_LEVELS.find((l) => l.key === str(fd, "level", 40));
+  if (!level) return { ok: false, message: "Choose how you'd like to support us.", errors: { level: "Required" } };
+  if (fd.get("consent") !== "on") return fail("Please agree to the privacy policy.");
+  if (str(fd, "company")) return { ok: true, message: "Thanks!" }; // honeypot
+  const teams = fd.getAll("teams").map(String).filter((t) => (PROTOTYPE_TEAM_OPTIONS as readonly string[]).includes(t));
+  const other = str(fd, "teamsOther", SHORT_ANSWER_MAX);
+  await repo().createContactMessage({
+    name,
+    email,
+    topic: `Partner · ${level.title}`,
+    message: [
+      str(fd, "organisation", 160) && `Organisation: ${str(fd, "organisation", 160)}`,
+      (teams.length || other) && `Interest areas: ${[...teams, ...(other ? [`Other: ${other}`] : [])].join(", ")}`,
+      str(fd, "background", SHORT_ANSWER_MAX) && `Background: ${str(fd, "background", SHORT_ANSWER_MAX)}`,
+      str(fd, "skills", SHORT_ANSWER_MAX) && `Skills: ${str(fd, "skills", SHORT_ANSWER_MAX)}`,
+      str(fd, "message", 3000),
+    ].filter(Boolean).join("\n"),
+  });
+  return { ok: true, message: `Thank you! We'll be in touch about getting involved as a ${level.title}.` };
 }
 
 /* ═════════════ PRIVACY ═════════════ */

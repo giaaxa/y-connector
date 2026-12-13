@@ -70,6 +70,16 @@ export interface Application {
   location: string;
   interests: string[];
   professionalInterests: string;
+  /** Prototyping / training teams they'd like to be part of. */
+  prototypeTeams: string[];
+  prototypeTeamsOther: string;
+  /** Short answers (100 characters). */
+  background: string;
+  existingSkills: string;
+  /** Wants to be considered as a Tech Ambassador. */
+  techAmbassador: boolean;
+  /** Joining as a team: teammates' email addresses (empty if applying alone). */
+  teamEmails: string[];
   status: ApplicationStatus;
   tier: Tier;
   reviewerNote: string;

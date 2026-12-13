@@ -74,6 +74,29 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                 </div>
               </dl>
               {a.professionalInterests && <p className="mt-4 rounded-xl bg-mist p-3 text-sm text-ink-soft">“{a.professionalInterests}”</p>}
+              {(a.prototypeTeams.length > 0 || a.prototypeTeamsOther || a.background || a.existingSkills || a.techAmbassador || a.teamEmails.length > 0) && (
+                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                  {(a.prototypeTeams.length > 0 || a.prototypeTeamsOther) && (
+                    <div className="sm:col-span-2">
+                      <dt className="text-muted">Prototyping / training teams</dt>
+                      <dd className="mt-1 flex flex-wrap gap-1.5">
+                        {[...a.prototypeTeams, ...(a.prototypeTeamsOther ? [`Other: ${a.prototypeTeamsOther}`] : [])].map((t) => (
+                          <span key={t} className="rounded-full bg-sun-soft px-2.5 py-0.5 text-xs font-medium">{t}</span>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
+                  {a.background && <div><dt className="text-muted">Background</dt><dd className="font-medium">{a.background}</dd></div>}
+                  {a.existingSkills && <div><dt className="text-muted">Existing skills</dt><dd className="font-medium">{a.existingSkills}</dd></div>}
+                  {a.teamEmails.length > 0 && (
+                    <div className="sm:col-span-2">
+                      <dt className="text-muted">Joining as a team with</dt>
+                      <dd className="font-medium">{a.teamEmails.join(", ")}</dd>
+                    </div>
+                  )}
+                  {a.techAmbassador && <div className="sm:col-span-2"><dd><span className="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-sun">Wants to be a Tech Ambassador</span></dd></div>}
+                </dl>
+              )}
               {problems.length > 0 && <p className="mt-3 text-sm font-medium text-bad">Policy check: {problems.join(" ")}</p>}
 
               <form action={reviewApplication} className="mt-5 grid gap-3 border-t border-line pt-5 sm:grid-cols-[auto_auto_1fr_auto] sm:items-end">

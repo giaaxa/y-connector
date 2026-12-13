@@ -1,14 +1,14 @@
 "use client";
 
-import { Upload } from "lucide-react";
+import { Plus, Upload, X } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useMemo, useState } from "react";
+import { startTransition, useActionState, useMemo, useState } from "react";
 import { Checkbox, ChipCheckbox, Field, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { submitApplication } from "@/lib/actions/auth";
 import type { ActionState } from "@/lib/actions/types";
-import { INTEREST_OPTIONS } from "@/lib/constants";
+import { MultiSelect, ShortAnswer } from "@/components/ui/multi-select";
+import { INTEREST_OPTIONS, MAX_TEAMMATES, PROTOTYPE_TEAM_OPTIONS, SHORT_ANSWER_MAX } from "@/lib/constants";
 import type { Application } from "@/lib/types";
-
 
 export function ApplicationForm({
   requirePassword,
@@ -25,7 +25,7 @@ export function ApplicationForm({
   maxAge: number;
   recentYears: number;
 }) {
-  const [state, action] = useActionState<ActionState, FormData>(submitApplication, null);
+  const [state, action, pending] = useActionState<ActionState, FormData>(submitApplication, null);
   const [status, setStatus] = useState<"student" | "alumni">(existing?.studentStatus ?? "student");
   const [dob, setDob] = useState(existing?.dateOfBirth ?? "");
   const [fileName, setFileName] = useState("");
@@ -54,7 +54,17 @@ export function ApplicationForm({
   }
 
   return (
-    <form action={action} className="space-y-10" noValidate>
+    <form
+      className="space-y-10"
+      noValidate
+      // Submit via onSubmit (not the action prop) so React doesn't reset the form:
+      // if the server finds a problem, the applicant's answers stay filled in.
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.currentTarget);
+        startTransition(() => action(fd));
+      }}
+    >
       {referral && <input type="hidden" name="ref" value={referral} />}
 
       <fieldset className="space-y-5">
@@ -139,6 +149,47 @@ export function ApplicationForm({
         </Field>
       </fieldset>
 
+      <fieldset className="space-y-5">
+        <legend className="eyebrow mb-5 text-muted">04 · Prototyping &amp; training teams</legend>
+        <p className="-mt-2 text-sm text-muted">
+          Members and mentors work in small teams on prototypes and training. Pick the areas you&apos;d like to be part of.
+        </p>
+        <Field label="Teams I'd like to join" htmlFor="prototypeTeams" hint="Choose as many as you like." error={e.prototypeTeams}>
+          <MultiSelect id="prototypeTeams" name="prototypeTeams" options={PROTOTYPE_TEAM_OPTIONS} defaultValue={existing?.prototypeTeams} placeholder="Choose areas…" />
+        </Field>
+        <Field label="Other area" htmlFor="prototypeTeamsOther" hint={`Optional. Up to ${SHORT_ANSWER_MAX} characters.`} error={e.prototypeTeamsOther}>
+          <ShortAnswer id="prototypeTeamsOther" name="prototypeTeamsOther" max={SHORT_ANSWER_MAX} defaultValue={existing?.prototypeTeamsOther} placeholder="Something not listed?" invalid={!!e.prototypeTeamsOther} />
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="What's your background in?" htmlFor="background" hint={`Up to ${SHORT_ANSWER_MAX} characters.`} error={e.background}>
+            <ShortAnswer id="background" name="background" max={SHORT_ANSWER_MAX} defaultValue={existing?.background} placeholder="e.g. Economics, then a year in fintech ops" invalid={!!e.background} />
+          </Field>
+          <Field label="What skills do you already have?" htmlFor="existingSkills" hint={`Up to ${SHORT_ANSWER_MAX} characters.`} error={e.existingSkills}>
+            <ShortAnswer id="existingSkills" name="existingSkills" max={SHORT_ANSWER_MAX} defaultValue={existing?.existingSkills} placeholder="e.g. Python, Figma, social media" invalid={!!e.existingSkills} />
+          </Field>
+        </div>
+        <div className="rounded-2xl border border-line bg-mist p-5">
+          <p className="text-sm font-semibold">Do you want to be a Tech Ambassador?</p>
+          <p className="mt-1 text-sm text-muted">
+            Tech Ambassadors help run teams, events and campus outreach.{" "}
+            <Link href="/ambassadors#requirements" target="_blank" className="font-medium text-ink underline decoration-sun decoration-2 underline-offset-4">See the requirements</Link>
+          </p>
+          <div className="mt-4 flex gap-6">
+            {[["yes", "Yes, I'm interested"], ["no", "Not right now"]].map(([v, l]) => (
+              <label key={v} className="flex cursor-pointer items-center gap-2 text-sm">
+                <input type="radio" name="techAmbassador" value={v} defaultChecked={(existing?.techAmbassador ? "yes" : "no") === v} className="h-4 w-4 accent-ink" />
+                {l}
+              </label>
+            ))}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-4">
+        <legend className="eyebrow mb-5 text-muted">05 · Your team</legend>
+        <TeamQuestion initial={existing?.teamEmails ?? []} error={e.teamEmails} />
+      </fieldset>
+
       <div className="space-y-5 border-t border-line pt-8">
         <Checkbox
           name="consent"
@@ -153,11 +204,64 @@ export function ApplicationForm({
         />
         {e.consent && <p className="text-xs font-medium text-bad">{e.consent}</p>}
         <FormMessage state={state} />
-        <SubmitButton size="lg" className="w-full sm:w-auto" pendingLabel="Submitting…">
+        <SubmitButton size="lg" className="w-full sm:w-auto" pendingLabel="Submitting…" pending={pending}>
           {existing ? "Update application" : "Submit application"}
         </SubmitButton>
         <p className="text-xs text-muted">You won&apos;t be charged now. Payment is only requested after your eligibility is verified.</p>
       </div>
     </form>
+  );
+}
+
+/** "Are you coming in as a team?" with a growing list of teammate emails. */
+function TeamQuestion({ initial, error }: { initial: string[]; error?: string }) {
+  const [asTeam, setAsTeam] = useState(initial.length > 0);
+  const [emails, setEmails] = useState<string[]>(initial.length ? initial : [""]);
+  const update = (i: number, v: string) => setEmails((list) => list.map((x, j) => (j === i ? v : x)));
+  return (
+    <div>
+      <input type="hidden" name="joiningAsTeam" value={asTeam ? "yes" : "no"} />
+      <p className="text-sm font-medium">Are you coming in as a team?</p>
+      <div className="mt-3 flex flex-wrap gap-6">
+        {[["no", "No, just me"], ["yes", "Yes, we're a team"]].map(([v, l]) => (
+          <label key={v} className="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="radio" name="joiningAsTeamChoice" value={v} checked={asTeam === (v === "yes")} onChange={() => setAsTeam(v === "yes")} className="h-4 w-4 accent-ink" />
+            {l}
+          </label>
+        ))}
+      </div>
+      {asTeam && (
+        <div className="mt-5 rounded-2xl border border-line bg-mist p-5">
+          <p className="text-sm font-semibold">Your teammates&apos; emails</p>
+          <p className="mt-1 text-sm text-muted">Each teammate still applies on their own. We&apos;ll use this to link you together.</p>
+          <ul className="mt-4 space-y-2.5">
+            {emails.map((v, i) => (
+              <li key={i} className="flex items-center gap-2">
+                <Input
+                  type="email"
+                  name="teamEmails"
+                  value={v}
+                  onChange={(ev) => update(i, ev.target.value)}
+                  placeholder={`Teammate ${i + 1} email`}
+                  aria-label={`Teammate ${i + 1} email`}
+                  aria-invalid={!!error}
+                />
+                {emails.length > 1 && (
+                  <button type="button" onClick={() => setEmails((list) => list.filter((_, j) => j !== i))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-white hover:text-ink" aria-label={`Remove teammate ${i + 1}`}>
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {emails.length < MAX_TEAMMATES && (
+            <button type="button" onClick={() => setEmails((list) => [...list, ""])} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold underline decoration-sun decoration-2 underline-offset-4">
+              <Plus className="h-4 w-4" /> Add another teammate
+            </button>
+          )}
+          {error && <p className="mt-3 text-xs font-medium text-bad">{error}</p>}
+        </div>
+      )}
+    </div>
   );
 }

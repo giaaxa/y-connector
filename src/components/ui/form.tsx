@@ -6,7 +6,7 @@ import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "./button";
 
-const control =
+export const control =
   "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-subtle transition focus:border-ink focus:outline-none focus:ring-4 focus:ring-sun/30 disabled:bg-mist aria-[invalid=true]:border-bad";
 
 export function Field({
@@ -86,9 +86,17 @@ export function SubmitButton({
   variant = "primary",
   size = "md",
   className,
+  pending: pendingProp,
   ...p
-}: ComponentProps<"button"> & { pendingLabel?: string; variant?: Parameters<typeof buttonClass>[0]; size?: Parameters<typeof buttonClass>[1] }) {
-  const { pending } = useFormStatus();
+}: ComponentProps<"button"> & {
+  pendingLabel?: string;
+  variant?: Parameters<typeof buttonClass>[0];
+  size?: Parameters<typeof buttonClass>[1];
+  /** For forms submitted with onSubmit, where useFormStatus can't see the pending state. */
+  pending?: boolean;
+}) {
+  const status = useFormStatus();
+  const pending = pendingProp ?? status.pending;
   return (
     <button type="submit" disabled={pending || p.disabled} aria-busy={pending} className={buttonClass(variant, size, className)} {...p}>
       {pending ? (

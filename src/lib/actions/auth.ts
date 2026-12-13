@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { MAX_TEAMMATES, PROTOTYPE_TEAM_OPTIONS, SHORT_ANSWER_MAX } from "@/lib/constants";
 import { z } from "zod";
 import { DEMO_COOKIE, getViewer } from "../auth";
 import { isSupabaseConfigured, siteConfig } from "../config";
@@ -100,6 +101,12 @@ const applicationSchema = z
     location: z.string().min(2, "Add your city or country.").max(120),
     interests: z.array(z.string().max(60)).max(12),
     professionalInterests: z.string().max(1000),
+    prototypeTeams: z.array(z.enum(PROTOTYPE_TEAM_OPTIONS)).max(PROTOTYPE_TEAM_OPTIONS.length),
+    prototypeTeamsOther: z.string().max(SHORT_ANSWER_MAX, `Keep it under ${SHORT_ANSWER_MAX} characters.`),
+    background: z.string().max(SHORT_ANSWER_MAX, `Keep it under ${SHORT_ANSWER_MAX} characters.`),
+    existingSkills: z.string().max(SHORT_ANSWER_MAX, `Keep it under ${SHORT_ANSWER_MAX} characters.`),
+    joiningAsTeam: z.enum(["yes", "no"]),
+    teamEmails: z.array(z.email("Check your teammates' email addresses.")).max(MAX_TEAMMATES, `Add up to ${MAX_TEAMMATES} teammates.`),
     consent: z.literal("on", { message: "Please accept the terms and privacy policy." }),
   });
 
@@ -118,6 +125,15 @@ export async function submitApplication(_: ActionState, formData: FormData): Pro
     location: str(formData, "location", 120),
     interests: formData.getAll("interests").map(String),
     professionalInterests: str(formData, "professionalInterests", 1000),
+    prototypeTeams: formData.getAll("prototypeTeams").map(String),
+    prototypeTeamsOther: str(formData, "prototypeTeamsOther", 200),
+    background: str(formData, "background", 200),
+    existingSkills: str(formData, "existingSkills", 200),
+    joiningAsTeam: str(formData, "joiningAsTeam") === "yes" ? "yes" : "no",
+    teamEmails:
+      str(formData, "joiningAsTeam") === "yes"
+        ? [...new Set(formData.getAll("teamEmails").map((v) => String(v).trim().toLowerCase().slice(0, 200)).filter(Boolean))]
+        : [],
     consent: formData.get("consent") ?? undefined,
   });
   if (!parsed.success) {
@@ -126,6 +142,9 @@ export async function submitApplication(_: ActionState, formData: FormData): Pro
     return { ok: false, message: "Please check the highlighted fields.", errors };
   }
   const d = parsed.data;
+  if (d.joiningAsTeam === "yes" && d.teamEmails.filter((t) => t !== d.email).length === 0) {
+    return { ok: false, message: "Add at least one teammate's email, or choose “No, just me”.", errors: { teamEmails: "Add your teammates' emails." } };
+  }
   const r = repo();
   const settings = await r.getSettings();
 
@@ -189,6 +208,12 @@ export async function submitApplication(_: ActionState, formData: FormData): Pro
     location: d.location,
     interests: d.interests,
     professionalInterests: d.professionalInterests,
+    prototypeTeams: d.prototypeTeams,
+    prototypeTeamsOther: d.prototypeTeamsOther,
+    background: d.background,
+    existingSkills: d.existingSkills,
+    techAmbassador: formData.get("techAmbassador") === "yes",
+    teamEmails: d.teamEmails.filter((t) => t !== d.email),
     status: "pending",
     tier: suggestTier(d, settings),
     reviewerNote: viewer?.application?.reviewerNote ?? "",
