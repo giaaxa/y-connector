@@ -32,3 +32,9 @@ export async function portalMemberNames(): Promise<Map<string, string>> {
   const { data } = await portalAdmin().from("portal_members").select("user_id, email, full_name");
   return new Map((data ?? []).map((r) => [r.user_id as string, (r.full_name as string) || (r.email as string).split("@")[0]]));
 }
+
+/** All founding members, for tagging people on tasks. */
+export async function portalMembers(): Promise<{ id: string; name: string }[]> {
+  const { data } = await portalAdmin().from("portal_members").select("user_id, email, full_name").order("created_at");
+  return (data ?? []).map((r) => ({ id: r.user_id as string, name: (r.full_name as string) || (r.email as string).split("@")[0] }));
+}

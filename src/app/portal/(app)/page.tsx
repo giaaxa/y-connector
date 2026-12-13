@@ -1,4 +1,4 @@
-import { ArrowRight, FileText, NotebookPen } from "lucide-react";
+import { ArrowRight, FileText, ListTodo, NotebookPen } from "lucide-react";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/portal/client";
 import { ActionForm } from "@/components/ui/action-form";
@@ -13,12 +13,14 @@ import { formatDate, timeAgo } from "@/lib/utils";
 export default async function PortalHome() {
   const me = await requirePortalMember();
   const db = portalAdmin();
-  const [names, updates, notes, docs] = await Promise.all([
+  const [names, updates, notes, docs, tasks] = await Promise.all([
     portalMemberNames(),
     db.from("portal_updates").select("id, author_id, body, created_at").order("created_at", { ascending: false }).limit(50),
     db.from("portal_notes").select("id, title, meeting_date").order("meeting_date", { ascending: false }).limit(5),
     db.from("portal_documents").select("id, name, created_at").order("created_at", { ascending: false }).limit(5),
+    db.from("portal_tasks").select("id, title, due_date, assignees").neq("status", "done").order("due_date", { ascending: true, nullsFirst: false }).limit(50),
   ]);
+  const myTasks = (tasks.data ?? []).filter((t) => (t.assignees as string[]).includes(me.id)).slice(0, 5);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
@@ -61,6 +63,13 @@ export default async function PortalHome() {
       </section>
 
       <aside className="space-y-6 lg:pt-24">
+        <SideList
+          title="Your open tasks"
+          icon={<ListTodo className="h-4 w-4" aria-hidden />}
+          href="/portal/tasks"
+          empty="Nothing assigned to you."
+          items={myTasks.map((t) => ({ id: t.id, href: `/portal/tasks/${t.id}`, label: t.title, meta: t.due_date ? `Due ${formatDate(t.due_date)}` : "No due date" }))}
+        />
         <SideList
           title="Latest meeting notes"
           icon={<NotebookPen className="h-4 w-4" aria-hidden />}

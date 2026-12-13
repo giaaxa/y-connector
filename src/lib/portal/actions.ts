@@ -156,3 +156,114 @@ export async function deletePortalDocument(fd: FormData) {
   }
   revalidatePath("/portal", "layout");
 }
+
+/* ───────────── To-do list & timeline ───────────── */
+
+const TASK_STATUSES = ["todo", "doing", "done"] as const;
+type TaskStatus = (typeof TASK_STATUSES)[number];
+
+async function validAssignees(fd: FormData) {
+  const wanted = fd.getAll("assignees").map(String);
+  if (!wanted.length) return [];
+  const { data } = await portalAdmin().from("portal_members").select("user_id").in("user_id", wanted);
+  return (data ?? []).map((r) => r.user_id as string);
+}
+
+function readDue(fd: FormData): string | null | "invalid" {
+  const due = str(fd, "dueDate", 10);
+  if (!due) return null;
+  return /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : "invalid";
+}
+
+export async function createPortalTask(_: ActionState, fd: FormData): Promise<ActionState> {
+  const me = await getPortalMember();
+  if (!me) return { message: "Please sign in again." };
+  const title = str(fd, "title", 200);
+  const due = readDue(fd);
+  if (!title) return { message: "Give the task a name." };
+  if (due === "invalid") return { message: "That date doesn't look right." };
+  const { error } = await portalAdmin().from("portal_tasks").insert({
+    title,
+    details: str(fd, "details", 5000),
+    due_date: due,
+    assignees: await validAssignees(fd),
+    created_by: me.id,
+    updated_by: me.id,
+  });
+  if (error) return { message: "Couldn't add that task. Please try again." };
+  revalidatePath("/portal", "layout");
+  return { ok: true, message: `Added “${title}”.` };
+}
+
+export async function updatePortalTask(_: ActionState, fd: FormData): Promise<ActionState> {
+  const me = await getPortalMember();
+  if (!me) return { message: "Please sign in again." };
+  const id = str(fd, "id", 64);
+  const title = str(fd, "title", 200);
+  const due = readDue(fd);
+  if (!title) return { message: "Give the task a name." };
+  if (due === "invalid") return { message: "That date doesn't look right." };
+  const { error } = await portalAdmin()
+    .from("portal_tasks")
+    .update({ title, details: str(fd, "details", 5000), due_date: due, assignees: await validAssignees(fd), updated_at: new Date().toISOString(), updated_by: me.id })
+    .eq("id", id);
+  if (error) return { message: "Couldn't save the task. Please try again." };
+  revalidatePath("/portal", "layout");
+  return { ok: true, message: "Saved." };
+}
+
+/** Change status. Marking done (or reopening) can carry an optional comment. */
+export async function setPortalTaskStatus(fd: FormData) {
+  const me = await getPortalMember();
+  if (!me) redirect("/portal/login");
+  const id = str(fd, "id", 64);
+  const status = str(fd, "status", 10) as TaskStatus;
+  if (!TASK_STATUSES.includes(status)) return;
+  const db = portalAdmin();
+  const { data: task } = await db.from("portal_tasks").select("status").eq("id", id).maybeSingle();
+  if (!task) return;
+  const now = new Date().toISOString();
+  await db
+    .from("portal_tasks")
+    .update({
+      status,
+      updated_at: now,
+      updated_by: me.id,
+      completed_at: status === "done" ? now : null,
+      completed_by: status === "done" ? me.id : null,
+    })
+    .eq("id", id);
+  const note = str(fd, "comment", 5000);
+  if (status === "done" && task.status !== "done") {
+    await db.from("portal_task_comments").insert({ task_id: id, author_id: me.id, kind: "completed", body: note || "Marked as done." });
+  } else if (task.status === "done" && status !== "done") {
+    await db.from("portal_task_comments").insert({ task_id: id, author_id: me.id, kind: "reopened", body: note || "Reopened." });
+  }
+  revalidatePath("/portal", "layout");
+}
+
+export async function addPortalTaskComment(_: ActionState, fd: FormData): Promise<ActionState> {
+  const me = await getPortalMember();
+  if (!me) return { message: "Please sign in again." };
+  const body = str(fd, "body", 5000);
+  if (!body) return { message: "Write a comment first." };
+  const { error } = await portalAdmin().from("portal_task_comments").insert({ task_id: str(fd, "id", 64), author_id: me.id, body });
+  if (error) return { message: "Couldn't post that comment. Please try again." };
+  revalidatePath("/portal", "layout");
+  return { ok: true, message: "Comment added." };
+}
+
+export async function deletePortalTaskComment(fd: FormData) {
+  const me = await getPortalMember();
+  if (!me) redirect("/portal/login");
+  await portalAdmin().from("portal_task_comments").delete().eq("id", str(fd, "commentId", 64)).eq("author_id", me.id);
+  revalidatePath("/portal", "layout");
+}
+
+export async function deletePortalTask(fd: FormData) {
+  const me = await getPortalMember();
+  if (!me) redirect("/portal/login");
+  await portalAdmin().from("portal_tasks").delete().eq("id", str(fd, "id", 64));
+  revalidatePath("/portal", "layout");
+  redirect("/portal/tasks");
+}
