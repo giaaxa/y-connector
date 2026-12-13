@@ -9,7 +9,8 @@ export type Role =
   | "member";
 
 export type ApplicationStatus = "pending" | "verified" | "rejected" | "more_info";
-export type StudentStatus = "student" | "alumni";
+/** school = 16–18, at school/college or just finished (e.g. A-levels). */
+export type StudentStatus = "student" | "alumni" | "school";
 /** Price tier, confirmed by an admin at verification. */
 export type Tier = "essex_student" | "essex_alumni" | "standard";
 /** annual = yearly subscription; lifetime = one-off payment, never expires. */
@@ -80,6 +81,8 @@ export interface Application {
   techAmbassador: boolean;
   /** Joining as a team: teammates' email addresses (empty if applying alone). */
   teamEmails: string[];
+  /** The membership type they're applying for. Payment is still chosen and confirmed after verification. */
+  preferredPlan: MembershipPlan;
   status: ApplicationStatus;
   tier: Tier;
   reviewerNote: string;

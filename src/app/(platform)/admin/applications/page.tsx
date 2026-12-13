@@ -6,7 +6,7 @@ import { Badge, Card, EmptyState } from "@/components/ui/primitives";
 import { reviewApplication } from "@/lib/actions/admin";
 import { requirePermission } from "@/lib/auth";
 import { repo } from "@/lib/data";
-import { ageOn, checkEligibility, formatPence, isEssexUniversity, tierLabel, tierPricePence } from "@/lib/policy";
+import { ageOn, checkEligibility, formatPence, isEssexUniversity, tierLabel, tierPricePence, STUDENT_STATUS_LABELS } from "@/lib/policy";
 import type { ApplicationStatus } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 
@@ -52,7 +52,8 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
               <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div><dt className="text-muted">Age</dt><dd className="font-medium">{ageOn(a.dateOfBirth)}</dd></div>
                 <div><dt className="text-muted">University</dt><dd className="font-medium">{a.university}</dd></div>
-                <div><dt className="text-muted">Status</dt><dd className="font-medium capitalize">{a.studentStatus}{a.graduationYear ? ` · ${a.graduationYear}` : ""}</dd></div>
+                <div><dt className="text-muted">Status</dt><dd className="font-medium">{STUDENT_STATUS_LABELS[a.studentStatus]}{a.graduationYear ? ` · ${a.graduationYear}` : ""}</dd></div>
+                <div><dt className="text-muted">Applying for</dt><dd className="font-medium">{a.preferredPlan === "lifetime" ? "Lifetime membership" : "Annual membership"}</dd></div>
                 <div><dt className="text-muted">Location</dt><dd className="font-medium">{a.location}</dd></div>
                 <div className="sm:col-span-2">
                   <dt className="text-muted">University email</dt>

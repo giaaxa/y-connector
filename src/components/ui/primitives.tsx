@@ -20,18 +20,21 @@ export function SectionHeading({
   intro,
   className,
   align = "left",
+  dark = false,
 }: {
   eyebrow?: string;
   title: ReactNode;
   intro?: ReactNode;
   className?: string;
   align?: "left" | "center";
+  /** Light text for use on dark backgrounds. */
+  dark?: boolean;
 }) {
   return (
     <div className={cn("max-w-3xl", align === "center" && "mx-auto text-center", className)}>
-      {eyebrow && <Eyebrow className={align === "center" ? "justify-center" : ""}>{eyebrow}</Eyebrow>}
+      {eyebrow && <Eyebrow className={cn(align === "center" && "justify-center", dark && "text-white/55")}>{eyebrow}</Eyebrow>}
       <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-balance sm:text-5xl">{title}</h2>
-      {intro && <p className="mt-5 text-lg leading-relaxed text-muted text-pretty">{intro}</p>}
+      {intro && <p className={cn("mt-5 text-lg leading-relaxed text-pretty", dark ? "text-white/60" : "text-muted")}>{intro}</p>}
     </div>
   );
 }

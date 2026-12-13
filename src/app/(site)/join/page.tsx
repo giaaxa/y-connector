@@ -29,7 +29,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
             <li className="flex justify-between border-b border-white/10 pb-3"><span>Essex alumni</span><span className="font-semibold text-white">{formatPence(settings.priceEssexAlumniPence)}/yr</span></li>
             <li className="flex justify-between border-b border-white/10 pb-3"><span>Other students &amp; graduates</span><span className="font-semibold text-white">{formatPence(settings.priceStandardPence)}/yr</span></li>
             <li className="flex justify-between border-b border-white/10 pb-3"><span>Lifetime (any eligible member)</span><span className="font-semibold text-sun">{formatPence(settings.priceLifetimePence)} once</span></li>
-            <li className="pt-2 text-white/50">Students &amp; graduates under {settings.maxAgeExclusive}. Pay only after verification.</li>
+            <li className="pt-2 text-white/50">Ages 16 to {settings.maxAgeExclusive - 1}: school and college leavers, students and graduates. Pay only after verification.</li>
           </ul>
         </>
       }
@@ -50,6 +50,11 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         referral={ref}
         maxAge={settings.maxAgeExclusive}
         recentYears={settings.recentAlumniYears}
+        prices={{
+          annualFrom: formatPence(Math.min(settings.priceEssexStudentPence, settings.priceEssexAlumniPence, settings.priceStandardPence)),
+          annualTo: formatPence(Math.max(settings.priceEssexStudentPence, settings.priceEssexAlumniPence, settings.priceStandardPence)),
+          lifetime: formatPence(settings.priceLifetimePence),
+        }}
       />
       {!viewer && (
         <p className="mt-8 text-sm text-muted">

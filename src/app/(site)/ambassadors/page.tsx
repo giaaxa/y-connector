@@ -22,7 +22,7 @@ const ROLES = [
 
 // DRAFT requirements — confirm with the founding team.
 const REQUIREMENTS = [
-  "A Y Connector member, or applying to become one (under 38, a current student or graduate).",
+  "A Y Connector member, or applying to become one (aged 16 to 37, at school, college or university, or a graduate).",
   "Practical skills in, or a strong interest in, at least one of our prototyping and training areas.",
   "Able to give regular time each month, including joining the monthly prototype sessions.",
   "Follows our community guidelines and code of conduct, and treats every member with respect.",

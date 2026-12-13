@@ -8,7 +8,8 @@ import { submitApplication } from "@/lib/actions/auth";
 import type { ActionState } from "@/lib/actions/types";
 import { MultiSelect, ShortAnswer } from "@/components/ui/multi-select";
 import { INTEREST_OPTIONS, MAX_TEAMMATES, PROTOTYPE_TEAM_OPTIONS, SHORT_ANSWER_MAX } from "@/lib/constants";
-import type { Application } from "@/lib/types";
+import type { Application, StudentStatus } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function ApplicationForm({
   requirePassword,
@@ -17,6 +18,7 @@ export function ApplicationForm({
   referral,
   maxAge,
   recentYears,
+  prices,
 }: {
   requirePassword: boolean;
   existing: Application | null;
@@ -24,9 +26,13 @@ export function ApplicationForm({
   referral?: string;
   maxAge: number;
   recentYears: number;
+  /** Display prices, e.g. "£30". */
+  prices: { annualFrom: string; annualTo: string; lifetime: string };
 }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(submitApplication, null);
-  const [status, setStatus] = useState<"student" | "alumni">(existing?.studentStatus ?? "student");
+  const [status, setStatus] = useState<StudentStatus>(existing?.studentStatus ?? "student");
+  const [plan, setPlan] = useState<"annual" | "lifetime">(existing?.preferredPlan ?? "annual");
+  const school = status === "school";
   const [dob, setDob] = useState(existing?.dateOfBirth ?? "");
   const [fileName, setFileName] = useState("");
   const e = state?.errors ?? {};
@@ -67,8 +73,35 @@ export function ApplicationForm({
     >
       {referral && <input type="hidden" name="ref" value={referral} />}
 
+      <fieldset>
+        <legend className="eyebrow mb-5 text-muted">01 · Membership type</legend>
+        <p className="mb-4 text-sm text-muted">What are you applying for? You&apos;ll only pay once your eligibility is verified.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([
+            ["annual", "Annual", `${prices.annualFrom} to ${prices.annualTo} a year`, "Price depends on your status. Renews yearly, cancel any time."],
+            ["lifetime", "Lifetime", `${prices.lifetime} once`, "Pay once, never renew."],
+          ] as const).map(([v, title, price, note]) => (
+            <label
+              key={v}
+              className={cn(
+                "flex cursor-pointer flex-col rounded-2xl border p-5 transition",
+                plan === v ? "border-ink bg-ink text-white" : "border-line hover:border-ink/40",
+              )}
+            >
+              <span className="flex items-center justify-between">
+                <span className={cn("eyebrow", plan === v ? "text-sun" : "text-muted")}>{title}</span>
+                <input type="radio" name="preferredPlan" value={v} checked={plan === v} onChange={() => setPlan(v)} className="h-4 w-4 accent-sun" />
+              </span>
+              <span className="mt-2 text-2xl font-bold tracking-tight">{price}</span>
+              <span className={cn("mt-1 text-sm", plan === v ? "text-white/60" : "text-muted")}>{note}</span>
+            </label>
+          ))}
+        </div>
+        {e.preferredPlan && <p className="mt-2 text-xs font-medium text-bad">{e.preferredPlan}</p>}
+      </fieldset>
+
       <fieldset className="space-y-5">
-        <legend className="eyebrow mb-5 text-muted">01 · About you</legend>
+        <legend className="eyebrow mb-5 text-muted">02 · About you</legend>
         <Field label="Full name" htmlFor="fullName" required error={e.fullName}>
           <Input id="fullName" name="fullName" autoComplete="name" defaultValue={existing?.fullName} required aria-invalid={!!e.fullName} />
         </Field>
@@ -97,18 +130,13 @@ export function ApplicationForm({
       </fieldset>
 
       <fieldset className="space-y-5">
-        <legend className="eyebrow mb-5 text-muted">02 · Your university</legend>
-        <Field label="University" htmlFor="university" required error={e.university}>
-          <Input id="university" name="university" list="unis" defaultValue={existing?.university} required aria-invalid={!!e.university} />
-          <datalist id="unis">
-            <option value="University of Essex" />
-          </datalist>
-        </Field>
+        <legend className="eyebrow mb-5 text-muted">03 · Your education</legend>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="I am a…" htmlFor="studentStatus" required error={e.studentStatus}>
-            <Select id="studentStatus" name="studentStatus" value={status} onChange={(ev) => setStatus(ev.target.value as "student" | "alumni")}>
-              <option value="student">Current student</option>
-              <option value="alumni">Graduate (alumni)</option>
+          <Field label="I am…" htmlFor="studentStatus" required error={e.studentStatus} hint={school ? "Including if you've just finished school or college." : undefined}>
+            <Select id="studentStatus" name="studentStatus" value={status} onChange={(ev) => setStatus(ev.target.value as StudentStatus)}>
+              <option value="student">A current university student</option>
+              <option value="alumni">A university graduate</option>
+              <option value="school">At school or college (16–18)</option>
             </Select>
           </Field>
           {status === "alumni" && (
@@ -117,13 +145,24 @@ export function ApplicationForm({
             </Field>
           )}
         </div>
+        <Field label={school ? "School or college" : "University"} htmlFor="university" required error={e.university} hint={school ? "Where you study now, or where you finished." : undefined}>
+          <Input id="university" name="university" list={school ? undefined : "unis"} defaultValue={existing?.university} placeholder={school ? "e.g. Colchester Sixth Form College" : undefined} required aria-invalid={!!e.university} />
+          <datalist id="unis">
+            <option value="University of Essex" />
+          </datalist>
+        </Field>
         <div className="rounded-2xl border border-line bg-mist p-5">
           <p className="text-sm font-semibold">Verify your status: choose either option</p>
           <div className="mt-4 grid gap-5 sm:grid-cols-2">
-            <Field label="University email" htmlFor="universityEmail" error={e.universityEmail} hint="We'll send a confirmation link.">
-              <Input id="universityEmail" name="universityEmail" type="email" placeholder="you@university.ac.uk" defaultValue={existing?.universityEmail} aria-invalid={!!e.universityEmail} />
+            <Field label={school ? "School or college email" : "University email"} htmlFor="universityEmail" error={e.universityEmail} hint="We'll send a confirmation link.">
+              <Input id="universityEmail" name="universityEmail" type="email" placeholder={school ? "you@college.ac.uk" : "you@university.ac.uk"} defaultValue={existing?.universityEmail} aria-invalid={!!e.universityEmail} />
             </Field>
-            <Field label="Proof of status" htmlFor="proof" error={e.proof} hint="PDF, JPG or PNG · max 5 MB · deleted after review">
+            <Field
+              label="Proof of status"
+              htmlFor="proof"
+              error={e.proof}
+              hint={school ? "Student ID, enrolment letter or exam results · PDF, JPG or PNG · max 5 MB" : "PDF, JPG or PNG · max 5 MB · deleted after review"}
+            >
               <label htmlFor="proof" className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-ink/25 bg-white px-3.5 py-2.5 text-sm text-muted transition hover:border-ink">
                 <Upload className="h-4 w-4" />
                 <span className="truncate">{fileName || (existing?.proofPath ? "Document on file. Replace?" : "Upload a document")}</span>
@@ -135,7 +174,7 @@ export function ApplicationForm({
       </fieldset>
 
       <fieldset className="space-y-5">
-        <legend className="eyebrow mb-5 text-muted">03 · What you&apos;re into</legend>
+        <legend className="eyebrow mb-5 text-muted">04 · What you&apos;re into</legend>
         <div>
           <p className="mb-3 text-sm font-medium">Areas of interest</p>
           <div className="flex flex-wrap gap-2">
@@ -150,7 +189,7 @@ export function ApplicationForm({
       </fieldset>
 
       <fieldset className="space-y-5">
-        <legend className="eyebrow mb-5 text-muted">04 · Prototyping &amp; training teams</legend>
+        <legend className="eyebrow mb-5 text-muted">05 · Prototyping &amp; training teams</legend>
         <p className="-mt-2 text-sm text-muted">
           Members and mentors work in small teams on prototypes and training. Pick the areas you&apos;d like to be part of.
         </p>
@@ -186,7 +225,7 @@ export function ApplicationForm({
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="eyebrow mb-5 text-muted">05 · Your team</legend>
+        <legend className="eyebrow mb-5 text-muted">06 · Your team</legend>
         <TeamQuestion initial={existing?.teamEmails ?? []} error={e.teamEmails} />
       </fieldset>
 

@@ -9,7 +9,7 @@ import { formatPence } from "@/lib/policy";
 
 export const metadata: Metadata = {
   title: "Membership",
-  description: "Y Connector membership: £30/year for Essex students, £40/year for Essex alumni, £50/year for other students and graduates, or £350 for life. Open to under-38s.",
+  description: "Y Connector membership: £30/year for Essex students, £40/year for Essex alumni, £50/year for other students and graduates, or £350 for life. Open to ages 16 to 37.",
 };
 
 export default async function MembershipPage() {
@@ -24,8 +24,8 @@ export default async function MembershipPage() {
     { q: "How does the prototype programme work?", a: "Over 10 months you get two 2-hour sessions a month: one online and one hybrid in person. You can join with an idea at any stage and work towards a working prototype." },
     { q: "Does membership guarantee funding?", a: "No. Membership gives you access to non-VC seed-corn funding opportunities and a public prototype listing that potential VC investors can see. Each funding opportunity has its own criteria, and Y Connector doesn't pool member money, offer investments or give financial advice." },
     { q: "Who sees my profile if I opt in to talent dissemination?", a: "Industry partners looking for emerging talent. It's off by default; you switch it on or off any time in your profile settings." },
-    { q: "Who is eligible?", a: `Anyone under ${s.maxAgeExclusive} who is a current university student or a university graduate.${s.recentAlumniYears > 0 ? ` Graduates must have graduated within the last ${s.recentAlumniYears} years.` : ""} Your price depends on whether you study or studied at the University of Essex.` },
-    { q: "Which price do I pay?", a: `${formatPence(s.priceEssexStudentPence)}/year if you're a current University of Essex student, ${formatPence(s.priceEssexAlumniPence)}/year if you're an Essex graduate, and ${formatPence(s.priceStandardPence)}/year for students and graduates of other universities. We confirm your tier when we verify your status.` },
+    { q: "Who is eligible?", a: `Anyone aged 16 to ${s.maxAgeExclusive - 1} who is a current university student or a university graduate, plus 16 to 18 year olds at school or college or who have just finished.${s.recentAlumniYears > 0 ? ` Graduates must have graduated within the last ${s.recentAlumniYears} years.` : ""} Your price depends on whether you study or studied at the University of Essex.` },
+    { q: "Which price do I pay?", a: `${formatPence(s.priceEssexStudentPence)}/year if you're a current University of Essex student, ${formatPence(s.priceEssexAlumniPence)}/year if you're an Essex graduate, and ${formatPence(s.priceStandardPence)}/year for students and graduates of other universities and for school and college applicants. We confirm your tier when we verify your status.` },
     { q: "How does lifetime membership work?", a: `You pay ${formatPence(s.priceLifetimePence)} once and keep full membership for life, with no renewals. If you're on an annual plan, upgrading cancels your subscription so you're never charged twice.` },
     { q: "Why do you verify eligibility?", a: "Y Connector is built for students and early-career founders. Verification keeps the community focused and trusted. We collect the minimum information needed and delete verification documents after a decision." },
     { q: "When does my access start?", a: "As soon as your eligibility is verified and your payment has been confirmed by our payment provider. Usually within minutes of paying." },
@@ -40,7 +40,7 @@ export default async function MembershipPage() {
           <div className="mt-4 grid gap-4 border-b border-ink pb-10 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-10">
             <h1 className="text-4xl leading-[1.05] font-bold tracking-[-0.04em] sm:text-6xl">Prices &amp; plans</h1>
             <p className="max-w-sm text-base leading-snug text-muted sm:text-right">
-              Open to students and graduates under {s.maxAgeExclusive}.<br className="hidden sm:block" /> Pay yearly, or once for life.
+              Open to ages 16 to {s.maxAgeExclusive - 1}: school and college leavers, students and graduates.<br className="hidden sm:block" /> Pay yearly, or once for life.
             </p>
           </div>
           <div className="mt-10"><PricingCards settings={s} /></div>
@@ -82,10 +82,11 @@ export default async function MembershipPage() {
             <SectionHeading eyebrow="Eligibility" title="Who can join?" intro="Y Connector is designed for people at the start of their building journey." />
             <ul className="mt-8 space-y-4">
               {[
-                `Under ${s.maxAgeExclusive} years old`,
+                `Aged 16 to ${s.maxAgeExclusive - 1}`,
+                "16 to 18 year olds at school or college, or who have just finished",
                 "Current university students",
                 s.recentAlumniYears > 0 ? `University graduates (within ${s.recentAlumniYears} years of graduating)` : "University graduates",
-                "Including young founders and aspiring entrepreneurs who are students or graduates",
+                "Including young founders and aspiring entrepreneurs at any of these stages",
               ].map((x) => (
                 <li key={x} className="flex gap-3">
                   <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-ink" aria-hidden />

@@ -31,7 +31,7 @@ function tierCards(settings: PlatformSettings): TierCard[] {
   return [
     { key: "essex_student", name: "Essex Students", price: settings.priceEssexStudentPence, who: "Current University of Essex students." },
     { key: "essex_alumni", name: "Essex Alumni", price: settings.priceEssexAlumniPence, who: "Graduates of the University of Essex." },
-    { key: "standard", name: "Students & Graduates", price: settings.priceStandardPence, who: "Students and graduates of any other university." },
+    { key: "standard", name: "Students & Graduates", price: settings.priceStandardPence, who: "Students and graduates of any other university, and school and college applicants (16–18)." },
   ];
 }
 

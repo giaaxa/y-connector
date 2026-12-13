@@ -21,7 +21,7 @@ const faqs = [
   },
   {
     q: "Who is it for?",
-    a: "Current university students, graduates and young founders under 38: engineers, marketers, designers, economists, data scientists and anyone with an idea and the drive to learn what it takes to make it real.",
+    a: "School and college leavers aged 16 to 18, current university students, graduates and young founders under 38: engineers, marketers, designers, economists, data scientists and anyone with an idea and the drive to learn what it takes to make it real.",
   },
   {
     q: "What are we trying to change?",

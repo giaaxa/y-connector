@@ -199,7 +199,7 @@ function Hero() {
             </ButtonLink>
           </div>
           <p className="mt-6 text-sm text-subtle animate-rise" style={{ animationDelay: "560ms" }}>
-            For university students, graduates and young founders under 38.
+            For school and college leavers (16+), university students, graduates and young founders under 38.
           </p>
         </div>
         <div className="animate-rise" style={{ animationDelay: "200ms" }}>
@@ -323,7 +323,7 @@ function Ecosystem() {
 function HowItWorks() {
   const steps = [
     { n: "01", title: "Apply to join", body: "Tell us about yourself, your university and what you want to build. Takes about a minute." },
-    { n: "02", title: "Verify your eligibility", body: "Confirm you're under 38 and a student or graduate, with a university email or a quick document check." },
+    { n: "02", title: "Verify your eligibility", body: "Confirm you're 16 to 37 and at school, college or university, or a graduate, with an education email or a quick document check." },
     { n: "03", title: "Activate your membership", body: "Once verified, pay securely: £30/year for Essex students, £40 for Essex alumni, £50 for everyone else, or £350 once for life." },
     { n: "04", title: "Connect, learn and build", body: "Unlock the forum, directory, events and learning hub, and start building with your people." },
   ];

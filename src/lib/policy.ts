@@ -52,7 +52,10 @@ export function checkEligibility(
   if (age < 16) problems.push("Members must be at least 16 years old.");
   if (age >= settings.maxAgeExclusive)
     problems.push(`Membership is open to people under ${settings.maxAgeExclusive}.`);
-  if (!input.university.trim()) problems.push("Please tell us your university.");
+  if (!input.university.trim())
+    problems.push(input.studentStatus === "school" ? "Please tell us your school or college." : "Please tell us your university.");
+  if (input.studentStatus === "school" && age > 18)
+    problems.push("The school and college option is for 16 to 18 year olds. If you're older, choose university student or graduate.");
   if (input.studentStatus === "alumni") {
     const year = input.graduationYear;
     if (!year) problems.push("Please add your graduation year.");
@@ -78,9 +81,15 @@ export function suggestTier(
   input: { university: string; studentStatus: StudentStatus },
   settings: PlatformSettings,
 ): Tier {
-  if (!isEssexUniversity(input.university, settings)) return "standard";
+  if (input.studentStatus === "school" || !isEssexUniversity(input.university, settings)) return "standard";
   return input.studentStatus === "alumni" ? "essex_alumni" : "essex_student";
 }
+
+export const STUDENT_STATUS_LABELS: Record<StudentStatus, string> = {
+  student: "University student",
+  alumni: "University graduate",
+  school: "School / college (16–18)",
+};
 
 export const TIER_LABELS: Record<Tier, string> = {
   essex_student: "Essex Student",

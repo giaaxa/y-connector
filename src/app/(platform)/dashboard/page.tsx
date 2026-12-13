@@ -152,6 +152,8 @@ async function ApplicantJourney({ v, sp }: { v: Viewer; sp: Record<string, strin
                 price={`${formatPence(price)} / year`}
                 note="Renews yearly · cancel any time"
                 available={isStripeConfigured}
+                featured={a.preferredPlan === "annual"}
+                chosen={a.preferredPlan === "annual"}
               />
               <PlanOption
                 plan="lifetime"
@@ -159,7 +161,8 @@ async function ApplicantJourney({ v, sp }: { v: Viewer; sp: Record<string, strin
                 price={`${formatPence(settings.priceLifetimePence)} once`}
                 note="Pay once · never renew"
                 available={isLifetimeConfigured}
-                featured
+                featured={a.preferredPlan === "lifetime"}
+                chosen={a.preferredPlan === "lifetime"}
               />
             </div>
             {!isStripeConfigured && (
@@ -387,11 +390,14 @@ async function MemberHub({ v }: { v: Viewer }) {
   );
 }
 
-function PlanOption({ plan, title, price, note, available, featured = false }: { plan: "annual" | "lifetime"; title: string; price: string; note: string; available: boolean; featured?: boolean }) {
+function PlanOption({ plan, title, price, note, available, featured = false, chosen = false }: { plan: "annual" | "lifetime"; title: string; price: string; note: string; available: boolean; featured?: boolean; chosen?: boolean }) {
   return (
     <form action={startCheckout} className={cn("flex flex-col rounded-2xl border p-5", featured ? "border-ink bg-ink text-white" : "border-line")}>
       <input type="hidden" name="plan" value={plan} />
-      <p className={cn("eyebrow", featured ? "text-sun" : "text-muted")}>{title}</p>
+      <p className={cn("eyebrow flex items-center justify-between gap-2", featured ? "text-sun" : "text-muted")}>
+        {title}
+        {chosen && <span className="rounded-full bg-sun px-2 py-0.5 font-sans text-[10px] tracking-normal text-ink normal-case">Your choice</span>}
+      </p>
       <p className="mt-2 text-3xl font-bold tracking-tight">{price}</p>
       <p className={cn("mt-1 text-sm", featured ? "text-white/60" : "text-muted")}>{note}</p>
       <Button size="md" variant={featured ? "primary" : "dark"} disabled={!available} className="mt-5 w-full">

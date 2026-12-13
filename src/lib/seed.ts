@@ -195,6 +195,7 @@ export const seedApplications: Application[] = seedProfiles.map((p, i) => ({
   existingSkills: "",
   techAmbassador: false,
   teamEmails: [],
+  preferredPlan: "annual",
   status: p.id === "u_pending" ? "pending" : "verified",
   tier: p.university === "University of Essex" ? "essex_alumni" : "standard",
   reviewerNote: "",

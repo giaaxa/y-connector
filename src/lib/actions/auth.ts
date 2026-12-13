@@ -95,7 +95,8 @@ const applicationSchema = z
     password: z.string().optional(),
     dateOfBirth: z.iso.date("Enter your date of birth."),
     university: z.string().min(2, "Tell us your university.").max(160),
-    studentStatus: z.enum(["student", "alumni"], { message: "Choose student or alumni." }),
+    studentStatus: z.enum(["student", "alumni", "school"], { message: "Tell us where you are in your education." }),
+    preferredPlan: z.enum(["annual", "lifetime"], { message: "Choose annual or lifetime membership." }),
     graduationYear: z.coerce.number().int().min(1950).max(2100).nullable(),
     universityEmail: z.union([z.literal(""), z.email("Enter a valid university email.")]),
     location: z.string().min(2, "Add your city or country.").max(120),
@@ -120,6 +121,7 @@ export async function submitApplication(_: ActionState, formData: FormData): Pro
     dateOfBirth: str(formData, "dateOfBirth"),
     university: str(formData, "university", 160),
     studentStatus: str(formData, "studentStatus"),
+    preferredPlan: str(formData, "preferredPlan"),
     graduationYear: gradRaw ? gradRaw : null,
     universityEmail: str(formData, "universityEmail").toLowerCase(),
     location: str(formData, "location", 120),
@@ -158,12 +160,14 @@ export async function submitApplication(_: ActionState, formData: FormData): Pro
   const proofError = validateProof(proof);
   if (proofError) return { ok: false, message: proofError, errors: { proof: proofError } };
   const hasProof = Boolean(proof && proof.size > 0);
-  const academicEmail = /\.(ac\.uk|edu)$/i.test(d.universityEmail.split("@")[1] ?? "");
+  const academicEmail = /\.(ac\.uk|sch\.uk|edu)$/i.test(d.universityEmail.split("@")[1] ?? "");
   if (settings.requireProofOfStatus && !academicEmail && !hasProof && !viewer?.application?.proofPath) {
     return {
       ok: false,
-      message: "Add a university email (.ac.uk) or upload proof of your student/alumni status.",
-      errors: { universityEmail: "University email or proof of status required." },
+      message: d.studentStatus === "school"
+        ? "Add your school or college email, or upload proof such as a student ID or exam results."
+        : "Add a university email (.ac.uk) or upload proof of your student/alumni status.",
+      errors: { universityEmail: "Education email or proof of status required." },
     };
   }
 
@@ -214,6 +218,7 @@ export async function submitApplication(_: ActionState, formData: FormData): Pro
     existingSkills: d.existingSkills,
     techAmbassador: formData.get("techAmbassador") === "yes",
     teamEmails: d.teamEmails.filter((t) => t !== d.email),
+    preferredPlan: d.preferredPlan,
     status: "pending",
     tier: suggestTier(d, settings),
     reviewerNote: viewer?.application?.reviewerNote ?? "",
