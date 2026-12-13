@@ -24,6 +24,7 @@ const cols = [
       { href: "/sponsors", label: "Sponsor us" },
       { href: "/ambassadors", label: "Become an ambassador" },
       { href: "/contact", label: "Contact" },
+      { href: "/portal", label: "Founders' portal" },
     ],
   },
   {

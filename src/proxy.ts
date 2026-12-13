@@ -10,6 +10,10 @@ import { NextResponse, type NextRequest } from "next/server";
 const PRIVATE = ["/dashboard", "/forum", "/directory", "/members", "/account", "/admin", "/projects", "/referrals", "/connections"];
 
 export async function proxy(request: NextRequest) {
+  // Founders' portal: separate Supabase project + cookie; just keep its session fresh.
+  if (request.nextUrl.pathname === "/portal" || request.nextUrl.pathname.startsWith("/portal/")) {
+    return refreshPortalSession(request);
+  }
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -39,6 +43,26 @@ export async function proxy(request: NextRequest) {
     login.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(login);
   }
+  return response;
+}
+
+async function refreshPortalSession(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  const url = process.env.PORTAL_SUPABASE_URL;
+  const anon = process.env.PORTAL_SUPABASE_ANON_KEY;
+  if (!url || !anon) return response;
+  const supabase = createServerClient(url, anon, {
+    cookieOptions: { name: "yc-portal-auth" },
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (toSet) => {
+        toSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+  await supabase.auth.getUser();
   return response;
 }
 
