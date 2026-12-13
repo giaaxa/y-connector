@@ -57,7 +57,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                     <div><dt className="font-mono text-[11px] tracking-[0.15em] text-subtle uppercase">You get</dt><dd className="mt-0.5">{l.gets}</dd></div>
                   </dl>
                   <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
-                    <Link href={`/partners?level=${l.key}#get-involved`} scroll={false} className="underline decoration-sun decoration-2 underline-offset-4 hover:decoration-ink">
+                    <Link href={`/partners?level=${l.key}#get-involved`} className="underline decoration-sun decoration-2 underline-offset-4 hover:decoration-ink">
                       Choose this level
                     </Link>
                     {"href" in l && <Link href={l.href} className="text-muted hover:text-ink">See sponsorship packages →</Link>}
